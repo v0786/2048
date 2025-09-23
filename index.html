@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2048 Game</title>
+<style>
+body {
+  background-color: #faf8ef;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 20px;
+}
+h1 { font-size: 48px; margin-bottom: 10px; }
+#score-container { font-size: 24px; margin-bottom: 20px; }
+#game-container {
+  position: relative;
+  width: 440px;
+  height: 440px;
+  background: #bbada0;
+  border-radius: 5px;
+  margin-bottom: 10px;
+}
+.tile {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100px;
+  height: 100px;
+  font-size: 32px;
+  font-weight: bold;
+  border-radius: 5px;
+  color: #776e65;
+  transition: all 0.2s ease;
+}
+.tile.new-tile { transform: scale(0); animation: pop 0.2s forwards; }
+.tile.merge { animation: merge 0.15s ease; }
+@keyframes pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+@keyframes merge { 0% { transform: scale(1.2); } 50% { transform: scale(1.4); } 100% { transform: scale(1); } }
+/* Tile colors */
+.tile-2 { background-color: #eee4da; }
+.tile-4 { background-color: #ede0c8; }
+.tile-8 { background-color: #f2b179; color: #f9f6f2; }
+.tile-16 { background-color: #f59563; color: #f9f6f2; }
+.tile-32 { background-color: #f67c5f; color: #f9f6f2; }
+.tile-64 { background-color: #f65e3b; color: #f9f6f2; }
+.tile-128 { background-color: #edcf72; color: #f9f6f2; }
+.tile-256 { background-color: #edcc61; color: #f9f6f2; }
+.tile-512 { background-color: #edc850; color: #f9f6f2; }
+.tile-1024 { background-color: #edc53f; color: #f9f6f2; }
+.tile-2048 { background-color: #edc22e; color: #f9f6f2; }
+button#restart { padding: 10px 20px; font-size: 16px; margin-bottom: 20px; cursor: pointer; }
+/* Mobile controls */
+.mobile-controls { display: flex; flex-direction: column; align-items: center; }
+.mobile-controls .horizontal { display: flex; gap: 10px; margin-top: 10px; }
+.mobile-controls button {
+  width: 60px; height: 60px; font-size: 24px; font-weight: bold;
+  cursor: pointer; border: none; border-radius: 8px;
+  background-color: #8f7a66; color: #f9f6f2;
+  transition: background-color 0.2s;
+}
+.mobile-controls button:active { background-color: #bbada0; }
+</style>
+</head>
+<body>
+<h1>2048</h1>
+<div id="score-container">Score: <span id="score">0</span></div>
+<div id="game-container"></div>
+<button id="restart">Restart</button>
+<div class="mobile-controls">
+  <button id="up">↑</button>
+  <div class="horizontal">
+    <button id="left">←</button>
+    <button id="down">↓</button>
+    <button id="right">→</button>
+  </div>
+</div>
+<script>
+const gameContainer = document.getElementById('game-container');
+const scoreDisplay = document.getElementById('score');
+const restartBtn = document.getElementById('restart');
+let board = Array.from({ length: 4 }, () => Array(4).fill(0));
+let tilesMap = Array.from({ length: 4 }, () => Array(4).fill(null));
+let score = 0;
+
+function drawBoard() {
+  gameContainer.innerHTML = '';
+  tilesMap = Array.from({ length: 4 }, () => Array(4).fill(null));
+  for (let i = 0; i < 4; i++) {
+    for (let j = 0; j < 4; j++) {
+      if (board[i][j] !== 0) {
+        const tile = document.createElement('div');
+        tile.classList.add('tile', 'tile-' + board[i][j], 'new-tile');
+        tile.textContent = board[i][j];
+        tile.style.top = `${i*110}px`;
+        tile.style.left = `${j*110}px`;
+        gameContainer.appendChild(tile);
+        tilesMap[i][j] = tile;
+      }
+    }
+  }
+  scoreDisplay.textContent = score;
+}
+
+function addRandomTile() {
+  let empty = [];
+  for (let i=0;i<4;i++)
+    for(let j=0;j<4;j++)
+      if(board[i][j]===0) empty.push([i,j]);
+  if(empty.length===0) return;
+  const [i,j] = empty[Math.floor(Math.random()*empty.length)];
+  board[i][j] = Math.random()<0.9?2:4;
+}
+
+function slide(row) {
+  let arr = row.filter(n=>n!==0);
+  for(let i=0;i<arr.length-1;i++){
+    if(arr[i]===arr[i+1]){ arr[i]*=2; score+=arr[i]; arr[i+1]=0; }
+  }
+  return arr.filter(n=>n!==0).concat(Array(4-arr.filter(n=>n!==0).length).fill(0));
+}
+
+function rotateBoard(){ board=board[0].map((_,i)=>board.map(row=>row[i])); tilesMap=tilesMap[0].map((_,i)=>tilesMap.map(row=>row[i])); }
+
+function move(direction){
+  let oldBoard=JSON.parse(JSON.stringify(board));
+  let oldTiles=JSON.parse(JSON.stringify(tilesMap));
+  if(direction==='ArrowLeft') board=board.map(row=>slide(row));
+  if(direction==='ArrowRight') board=board.map(row=>slide(row.reverse()).reverse());
+  if(direction==='ArrowUp'){ rotateBoard(); board=board.map(row=>slide(row)); rotateBoard(); rotateBoard(); rotateBoard(); }
+  if(direction==='ArrowDown'){ rotateBoard(); board=board.map(row=>slide(row.reverse()).reverse()); rotateBoard(); rotateBoard(); rotateBoard(); }
+
+  animateTiles(oldBoard, oldTiles);
+
+  if(JSON.stringify(oldBoard)!==JSON.stringify(board)) addRandomTile();
+  drawBoard();
+  checkGameOver();
+}
+
+function animateTiles(oldBoard, oldTiles){
+  for(let i=0;i<4;i++)
+    for(let j=0;j<4;j++)
+      if(oldBoard[i][j]!==0){
+        let moved=false;
+        for(let x=0;x<4 && !moved;x++)
+          for(let y=0;y<4 && !moved;y++)
+            if(board[x][y]===oldBoard[i][j] && !tilesMap[x][y]){
+              const tile=oldTiles[i][j];
+              tile.style.transition='all 0.2s ease';
+              tile.style.top=`${x*110}px`;
+              tile.style.left=`${y*110}px`;
+              if(board[x][y]===oldBoard[i][j]*2){
+                setTimeout(()=>{tile.classList.add('merge'); setTimeout(()=>tile.classList.remove('merge'),150);},200);
+              }
+              tilesMap[x][y]=tile;
+              moved=true;
+            }
+      }
+}
+
+function checkGameOver(){
+  for(let i=0;i<4;i++)
+    for(let j=0;j<4;j++){
+      if(board[i][j]===0) return;
+      if(i<3 && board[i][j]===board[i+1][j]) return;
+      if(j<3 && board[i][j]===board[i][j+1]) return;
+    }
+  alert('Game Over! Score: '+score);
+}
+
+document.addEventListener('keydown', e=>{ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){ e.preventDefault(); move(e.key); }});
+document.getElementById('up').addEventListener('click',()=>move('ArrowUp'));
+document.getElementById('down').addEventListener('click',()=>move('ArrowDown'));
+document.getElementById('left').addEventListener('click',()=>move('ArrowLeft'));
+document.getElementById('right').addEventListener('click',()=>move('ArrowRight'));
+restartBtn.addEventListener('click',()=>{ board=Array.from({length:4},()=>Array(4).fill(0)); score=0; addRandomTile(); addRandomTile(); drawBoard(); });
+
+let startX,startY;
+gameContainer.addEventListener('touchstart',e=>{ startX=e.touches[0].clientX; startY=e.touches[0].clientY; });
+gameContainer.addEventListener('touchend',e=>{ let dx=e.changedTouches[0].clientX-startX; let dy=e.changedTouches[0].clientY-startY; if(Math.abs(dx)>Math.abs(dy)) move(dx>0?'ArrowRight':'ArrowLeft'); else move(dy>0?'ArrowDown':'ArrowUp'); });
+
+addRandomTile();
+addRandomTile();
+drawBoard();
+</script>
+</body>
+</html>
