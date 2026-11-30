@@ -215,7 +215,7 @@ class Purchases extends ChangeNotifier {
   String message = 'Connect to the store to check availability.';
   StreamSubscription<List<PurchaseDetails>>? subscription;
   bool get canBuy =>
-      available && product != null && !pending && (verifier != null || sandbox);
+      available && product != null && !pending && verifier != null;
   Future<void> initialize() async {
     subscription = store.purchaseStream.listen(
       process,
@@ -252,6 +252,7 @@ class Purchases extends ChangeNotifier {
   Future<void> process(List<PurchaseDetails> updates) async {
     for (final p in updates) {
       if (p.productID != productId) continue;
+      var verifiedThisPurchase = false;
       pending = p.status == PurchaseStatus.pending;
       if (pending) {
         message = 'Waiting for store approval…';
@@ -267,12 +268,9 @@ class Purchases extends ChangeNotifier {
       if (p.status == PurchaseStatus.purchased ||
           p.status == PurchaseStatus.restored) {
         try {
-          final valid = verifier != null
-              ? await verifier!(p)
-              : sandbox &&
-                    !kReleaseMode &&
-                    p.verificationData.serverVerificationData.isNotEmpty;
+          final valid = verifier != null ? await verifier!(p) : false;
           if (valid) {
+            verifiedThisPurchase = true;
             removed = true;
             message = 'Ads removed. Thank you!';
           } else {
@@ -285,7 +283,10 @@ class Purchases extends ChangeNotifier {
           continue;
         }
       }
-      if (p.pendingCompletePurchase) {
+      if (verifiedThisPurchase &&
+          (p.status == PurchaseStatus.purchased ||
+              p.status == PurchaseStatus.restored) &&
+          p.pendingCompletePurchase) {
         try {
           await store.completePurchase(p);
         } catch (_) {
