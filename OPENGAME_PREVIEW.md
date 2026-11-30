@@ -1,6 +1,6 @@
 # Playable companion preview
 
-Private live browser preview: https://ember-2048-vaibhav.verdantimage8.chatgpt.site
+Live browser preview: https://ember-2048-vaibhav.verdantimage8.chatgpt.site
 
 `preview/index.html` is a self-contained original Ember visual variant of 2048; the primary native app in `flutter/` retains the Lumen Tiles implementation already on the branch. The companion is a browser game, not an APK or iOS binary. It has no active advertising or purchases.
 
