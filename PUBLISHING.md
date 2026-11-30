@@ -32,4 +32,4 @@ Store copy is in `STORE_LISTING.md`. Legal drafts are in PRIVACY_POLICY.md and T
 
 ## Smallest demo path
 
-Use the private playable browser URL in OPENGAME_PREVIEW.md now. For Android installation, resolve CI runner access or finish a local `flutter build apk --debug`, then download its artifact. A debug APK is a demo, not a signed store release.
+Use the live playable browser URL in OPENGAME_PREVIEW.md now. For Android installation, resolve CI runner access or finish a local `flutter build apk --debug`, then download its artifact. A debug APK is a demo, not a signed store release.
