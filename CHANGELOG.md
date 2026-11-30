@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.0.0 development candidate — 2026-11-30
+
+- Added variable board modes, seeded daily games, undo/second-chance engine and saved sessions.
+- Added Lumen mobile screens, themes, statistics, local milestones and animations.
+- Added official consent-gated ad and native purchase lifecycle boundaries, Android/iOS projects, and CI definitions.
+- Added Ember OpenGame companion preview and browser verification.
+- Fixed per-move animation restart and daily session date display.
+- Hardened acknowledgement so only a verified transaction is acknowledged; arbitrary sandbox receipt text cannot grant entitlement.
+- Prepared publishing documentation, legal drafts, original assets and review screenshots.
+
+Not released to production stores. Native binaries, signing, store sandbox and real-device checks remain open.
