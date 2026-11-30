@@ -2,7 +2,7 @@
 
 Flutter Android/iPhone puzzle game in `flutter/`, developed on `flutter-mobile`. The original browser game remains intact on `main` and at the root. A separate original Ember browser companion is in `preview/index.html`.
 
-[Play the private browser companion](https://ember-2048-vaibhav.verdantimage8.chatgpt.site). It is a browser preview, not a native binary.
+[Play the live browser companion](https://ember-2048-vaibhav.verdantimage8.chatgpt.site). It is a browser preview, not a native binary.
 
 ## Development
 
