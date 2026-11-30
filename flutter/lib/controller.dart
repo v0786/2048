@@ -21,8 +21,9 @@ class AppController extends ChangeNotifier {
   bool get sound => settings['sound'] != false;
   bool get haptics => settings['haptics'] != false;
   String get theme => settings['theme'] as String? ?? 'dark';
-  String get saveKey =>
-      mode == 'daily' ? 'daily.${dailyKey(DateTime.now())}' : mode;
+  late String saveKey;
+  final Map<String, Game> sessions = {};
+  final Map<String, int> undoSessions = {};
   static const modes = {
     'classic': 4,
     'mini': 3,
@@ -30,27 +31,33 @@ class AppController extends ChangeNotifier {
     'expert': 6,
     'daily': 4,
   };
-  final Set<String> _ended = {};
 
   void select(String value) {
+    if (sessions.isNotEmpty) {
+      sessions[saveKey] = game;
+      undoSessions[saveKey] = undos;
+    }
     mode = value;
+    saveKey = mode == 'daily' ? 'daily.${dailyKey(DateTime.now())}' : mode;
     final data = store.read('session.$saveKey');
-    undos = (data['undos'] as int?) ?? 3;
+    undos = undoSessions[saveKey] ?? (data['undos'] as int?) ?? 3;
     game =
+        sessions[saveKey] ??
         store.load(saveKey) ??
         Game(
           size: modes[value]!,
           seed: value == 'daily' ? dailySeed(dailyKey(DateTime.now())) : null,
         );
     game.best = (stats['best.$mode'] as int?) ?? game.best;
+    sessions[saveKey] = game;
     paused = false;
     notifyListeners();
   }
 
-  Future<void> persist() async {
-    await store.save(saveKey, game);
-    await store.write('session.$saveKey', {'undos': undos});
-    await store.write('stats', stats);
+  Future<void> persist() {
+    store.save(saveKey, game);
+    store.write('session.$saveKey', {'undos': undos});
+    return store.write('stats', stats);
   }
 
   bool move(Direction direction) {
@@ -68,8 +75,8 @@ class AppController extends ChangeNotifier {
   }
 
   void finish() {
-    final id = '$saveKey:${stats['started'] ?? 0}';
-    if (_ended.add(id)) {
+    if (!game.completionCounted) {
+      game.completionCounted = true;
       stats['completed'] = ((stats['completed'] as int?) ?? 0) + 1;
     }
   }
@@ -97,7 +104,7 @@ class AppController extends ChangeNotifier {
 
   void restart() {
     if (mode == 'daily') {
-      game = Game(seed: dailySeed(dailyKey(DateTime.now())));
+      game = Game(seed: dailySeed(saveKey.substring(6)));
     } else {
       game.restart();
     }

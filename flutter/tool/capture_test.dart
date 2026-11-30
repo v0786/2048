@@ -17,13 +17,24 @@ void main() {
       ..addFont(
         Future.value(
           ByteData.sublistView(
-            await File(
+            File(
               '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
-            ).readAsBytes(),
+            ).readAsBytesSync(),
           ),
         ),
       );
     await loader.load();
+    final icons = FontLoader('MaterialIcons')
+      ..addFont(
+        Future.value(
+          ByteData.sublistView(
+            File(
+              '/workspace/scratch/flutter-sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+            ).readAsBytesSync(),
+          ),
+        ),
+      );
+    await icons.load();
     SharedPreferences.setMockInitialValues({});
     final c = AppController(GameStore(await SharedPreferences.getInstance()));
     await tester.pumpWidget(RepaintBoundary(child: LumenApp(controller: c)));
@@ -32,11 +43,12 @@ void main() {
       find.byType(LumenApp),
       matchesGoldenFile('../../docs/store/phone-home-preview.png'),
     );
-    c.game.board = [2, 4, 8, 16, 4, 8, 16, 32, 8, 16, 32, 64, 16, 32, 64, 128];
+    c.game.board = [2, 4, 8, 16, 4, 8, 16, 32, 8, 16, 32, 64, 0, 32, 0, 128];
     await tester.tap(find.text('Continue classic'));
     await tester.pumpAndSettle();
-    c.game.board = [2, 4, 8, 16, 4, 8, 16, 32, 8, 16, 32, 64, 16, 32, 64, 128];
+    c.game.board = [2, 4, 8, 16, 4, 8, 16, 32, 8, 16, 32, 64, 0, 32, 0, 128];
     c.game.score = 1580;
+    c.game.best = 2460;
     c.notifyListeners();
     await tester.pumpAndSettle();
     await expectLater(

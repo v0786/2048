@@ -21,7 +21,7 @@ class Game {
   int score = 0, best = 0, moves = 0;
   List<int>? previous;
   int previousScore = 0, previousRng = 1, previousMoves = 0;
-  bool celebrated = false, secondChanceUsed = false;
+  bool celebrated = false, secondChanceUsed = false, completionCounted = false;
   int? spawned;
   List<TileMotion> motions = [];
   Set<int> merged = {};
@@ -38,6 +38,7 @@ class Game {
     moves = 0;
     previous = null;
     celebrated = false;
+    completionCounted = false;
     secondChanceUsed = false;
     motions = [];
     merged = {};
@@ -155,6 +156,7 @@ class Game {
     'previousMoves': previousMoves,
     'previousRng': previousRng,
     'celebrated': celebrated,
+    'completionCounted': completionCounted,
     'secondChanceUsed': secondChanceUsed,
   };
 
@@ -196,6 +198,7 @@ class Game {
     game.previousMoves = nonnegative('previousMoves');
     game.previousRng = nonnegative('previousRng', 1);
     game.celebrated = data['celebrated'] == true;
+    game.completionCounted = data['completionCounted'] == true;
     game.secondChanceUsed = data['secondChanceUsed'] == true;
     return game;
   }

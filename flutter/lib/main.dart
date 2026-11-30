@@ -539,25 +539,41 @@ class Board extends StatelessWidget {
             top: gap + (i ~/ game.size) * (cell + gap),
             width: cell,
             height: cell,
-            child: Semantics(
-              label: value == 0 ? 'Empty' : 'Tile $value',
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: value == 0
-                      ? Theme.of(context).colorScheme.surfaceContainerHighest
-                      : color(value),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: FittedBox(
-                      child: Text(
-                        value == 0 ? '' : '$value',
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w900,
-                          color: value == 0 ? null : const Color(0xff162e35),
+            child: TweenAnimationBuilder<double>(
+              key: ValueKey('$i:$value:${game.moves}'),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              tween: Tween(
+                begin: value != 0 && game.spawned == i
+                    ? 0.35
+                    : value != 0 && game.merged.contains(i)
+                    ? 1.14
+                    : 1.0,
+                end: 1.0,
+              ),
+              builder: (context, scale, child) =>
+                  Transform.scale(scale: scale, child: child),
+              child: Semantics(
+                label: value == 0 ? 'Empty' : 'Tile $value',
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: value == 0
+                        ? Theme.of(context).colorScheme.surfaceContainerHighest
+                        : color(value),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: FittedBox(
+                        child: Text(
+                          value == 0 ? '' : '$value',
+                          style: TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w900,
+                            color: value == 0 ? null : const Color(0xff162e35),
+                          ),
                         ),
                       ),
                     ),
@@ -574,7 +590,7 @@ class Board extends StatelessWidget {
             child: Stack(
               children: [
                 for (var i = 0; i < game.board.length; i++) tile(i, 0),
-                if (animating)
+                if (animating && !MediaQuery.disableAnimationsOf(context))
                   for (final path in game.motions)
                     TweenAnimationBuilder<double>(
                       duration: const Duration(milliseconds: 150),
