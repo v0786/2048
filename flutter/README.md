@@ -1,2 +1,3 @@
-# 2048 Flutter starter
-Install Flutter SDK, then in this directory run `flutter create --platforms=android,ios .`, `flutter pub get`, `flutter test`, and `flutter run`. If flutter create changes the supplied source files, restore them from this archive. Android release: `flutter build appbundle`. iOS builds require macOS and Xcode. Configure unique bundle identifiers and signing before publishing. Ads and purchases are not yet integrated. SDK was unavailable in the authoring environment, so compilation and tests are unverified.
+# Flutter mobile app
+
+See the root README, TEST_REPORT.md, MONETIZATION.md and PUBLISHING.md. Run Flutter commands from this directory. Native Android/iOS projects are committed; do not run flutter create over them.

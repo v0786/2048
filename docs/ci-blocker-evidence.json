@@ -1,0 +1,14 @@
+[
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/v0786/2048/blob/98782e842b48fd461bac61ecb7cc75029afb0f4e/.github",
+    "start_line": 1,
+    "start_column": null,
+    "end_line": 1,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "",
+    "message": "The job was not started because your account is locked due to a billing issue.",
+    "raw_details": ""
+  }
+]

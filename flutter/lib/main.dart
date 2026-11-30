@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/gestures.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'controller.dart';
@@ -219,6 +220,7 @@ class Play extends StatefulWidget {
 class _PlayState extends State<Play> with WidgetsBindingObserver {
   AppController get c => widget.controller;
   Offset drag = Offset.zero;
+  int? boardPointer;
   bool animating = false, dialogOpen = false;
   Timer? timer;
   @override
@@ -245,8 +247,12 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
     if (state != AppLifecycleState.resumed) {
       c.paused = true;
       c.persist();
-    } else if (mounted && !dialogOpen) {
-      pause();
+    } else if (mounted) {
+      if (dialogOpen) {
+        c.paused = false;
+      } else {
+        pause();
+      }
     }
   }
 
@@ -398,21 +404,42 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
           style: const TextStyle(fontSize: 11, letterSpacing: 1.5),
         ),
         const SizedBox(height: 16),
-        GestureDetector(
-          onPanStart: (_) => drag = Offset.zero,
-          onPanUpdate: (d) => drag += d.delta,
-          onPanEnd: (_) {
-            if (drag.distance < 24) return;
-            move(
-              drag.dx.abs() > drag.dy.abs()
-                  ? (drag.dx > 0 ? Direction.right : Direction.left)
-                  : (drag.dy > 0 ? Direction.down : Direction.up),
-            );
+        RawGestureDetector(
+          gestures: {
+            EagerGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                  () => EagerGestureRecognizer(),
+                  (_) {},
+                ),
           },
-          child: Semantics(
-            label:
-                '${c.game.size} by ${c.game.size} board. Swipe or use direction buttons to merge.',
-            child: Board(game: c.game, animating: animating),
+          child: Listener(
+            onPointerDown: (e) {
+              if (boardPointer == null) {
+                boardPointer = e.pointer;
+                drag = Offset.zero;
+              }
+            },
+            onPointerMove: (e) {
+              if (boardPointer == e.pointer) drag += e.delta;
+            },
+            onPointerCancel: (e) {
+              if (boardPointer == e.pointer) boardPointer = null;
+            },
+            onPointerUp: (e) {
+              if (boardPointer != e.pointer) return;
+              boardPointer = null;
+              if (drag.distance < 24) return;
+              move(
+                drag.dx.abs() > drag.dy.abs()
+                    ? (drag.dx > 0 ? Direction.right : Direction.left)
+                    : (drag.dy > 0 ? Direction.down : Direction.up),
+              );
+            },
+            child: Semantics(
+              label:
+                  '${c.game.size} by ${c.game.size} board. Swipe or use direction buttons to merge.',
+              child: Board(game: c.game, animating: animating),
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -849,7 +876,7 @@ class _AdaptiveBannerState extends State<AdaptiveBanner> {
       request: const AdRequest(nonPersonalizedAds: true),
       listener: BannerAdListener(
         onAdLoaded: (ad) {
-          if (mounted) {
+          if (mounted && identical(ad, banner)) {
             setState(() => loaded = true);
           } else {
             ad.dispose();

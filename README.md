@@ -33,3 +33,5 @@ iOS builds require macOS/Xcode. Unsigned AABs and simulator apps are not store-r
 Purchases remain disabled until a reviewed verifier and store products are configured. Mock verification tests are not real store sandbox tests. Gameplay needs no server or account.
 
 See TEST_REPORT.md for executed checks and blockers, MONETIZATION.md for ad/purchase setup, PUBLISHING.md and STORE_LISTING.md for launch material, and PRIVACY_POLICY.md / TERMS.md for legal drafts. OPENGAME_PREVIEW.md documents the companion, its controls and verification boundaries. Current completion state is in ROADMAP.md.
+
+Detailed architecture, local signing and privacy acceptance instructions are in [docs/NATIVE_BUILD_GUIDE.md](docs/NATIVE_BUILD_GUIDE.md), [docs/MONETIZATION_ACCEPTANCE.md](docs/MONETIZATION_ACCEPTANCE.md) and [docs/DATA_SAFETY.md](docs/DATA_SAFETY.md).

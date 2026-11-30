@@ -215,7 +215,7 @@ class Purchases extends ChangeNotifier {
   String message = 'Connect to the store to check availability.';
   StreamSubscription<List<PurchaseDetails>>? subscription;
   bool get canBuy =>
-      available && product != null && !pending && verifier != null;
+      available && !removed && product != null && !pending && verifier != null;
   Future<void> initialize() async {
     subscription = store.purchaseStream.listen(
       process,

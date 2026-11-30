@@ -55,5 +55,12 @@ void main() {
       find.byType(LumenApp),
       matchesGoldenFile('../../docs/store/phone-game-preview.png'),
     );
+    tester.view.physicalSize = const Size(1024, 1366);
+    c.setOption('theme', 'light');
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(LumenApp),
+      matchesGoldenFile('../../docs/store/tablet-light-preview.png'),
+    );
   });
 }

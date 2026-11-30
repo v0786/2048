@@ -6,7 +6,7 @@ Primary app: Flutter/Dart in flutter/, product identity Lumen Tiles · 2048. And
 
 The branch received other native implementation commits while this turn was running. Those changes were reconciled and retained. Companion work and narrow purchase/animation fixes were committed through GitHub's contents API to avoid overwriting concurrent branch updates. The original main branch was not changed. Default branch switching was not available through the exposed authenticated tools; default remained main at last inspection.
 
-Native app checks: static analyzer clean, 40 tests pass with concurrency=1, one screenshot-render test passes. OpenGame preview checks pass. Native integration, actual Android/iOS device behavior, live ad sandbox and store purchases remain unverified. Local Android builds stop when Gradle daemons terminate; observed Actions jobs fail before steps execute. No verified APK/AAB or iOS build artifact exists from this work.
+Native app checks: static analyzer clean, 45 tests pass with concurrency=1, one screenshot-render test passes. OpenGame preview checks pass. Native integration, actual Android/iOS device behavior, live ad sandbox and store purchases remain unverified. Local Android builds stop when Gradle daemons terminate; observed Actions jobs fail before steps execute. Public check annotations explicitly identify an account billing lock (captured in docs/ci-blocker-evidence.json). No verified APK/AAB or iOS build artifact exists from this work.
 
 Purchases use an injected verifier boundary. Production verifier/store products are not configured; checkout stays disabled. Do not acknowledge unverified transactions or accept non-empty mock receipt text as real validation. Ad IDs are official sample units and UMP gates requests.
 

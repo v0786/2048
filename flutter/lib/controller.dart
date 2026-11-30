@@ -108,6 +108,7 @@ class AppController extends ChangeNotifier {
     } else {
       game.restart();
     }
+    game.best = (stats['best.$mode'] as int?) ?? game.best;
     undos = 3;
     stats['started'] = ((stats['started'] as int?) ?? 0) + 1;
     persist();

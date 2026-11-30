@@ -18,7 +18,11 @@ void main() {
     await tester.drag(find.byType(Board), const Offset(-200, 0));
     await tester.pumpAndSettle();
     expect(c.game.moves, greaterThanOrEqualTo(0));
-    await tester.scrollUntilVisible(find.text('Restart'), 150);
+    final scrollable = tester.state<ScrollableState>(
+      find.byType(Scrollable).last,
+    );
+    scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Restart'));
     await tester.pumpAndSettle();
     expect(find.text('Start fresh?'), findsOneWidget);
@@ -54,5 +58,35 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue classic'));
     await tester.pumpAndSettle();
+  });
+  testWidgets('vertical swipe moves tiles instead of scrolling board', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final c = AppController(GameStore(await SharedPreferences.getInstance()));
+    await tester.pumpWidget(LumenApp(controller: c));
+    await tester.tap(find.text('Continue classic'));
+    await tester.pumpAndSettle();
+    c.game.board = [0, 0, 0, 0, 2, 2, 0, 0, ...List.filled(8, 0)];
+    await tester.drag(find.byType(Board), const Offset(0, -120));
+    await tester.pumpAndSettle();
+    expect(c.game.moves, 1);
+    expect(c.game.board[0], 2);
+    expect(c.game.board[1], 2);
+  });
+  testWidgets('backgrounding while paused permits resume', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final c = AppController(GameStore(await SharedPreferences.getInstance()));
+    await tester.pumpWidget(LumenApp(controller: c));
+    await tester.tap(find.text('Continue classic'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pumpAndSettle();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.tap(find.text('Resume'));
+    await tester.pumpAndSettle();
+    expect(c.paused, false);
   });
 }

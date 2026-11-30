@@ -4,13 +4,13 @@ Status: development candidate, not approved for Google Play or Apple App Store s
 
 ## Identity and builds
 
-Android application ID and iOS bundle ID: `com.vaibhavsonkusare.puzzle_2048`. The identifiers are configured in source; global availability and ownership must be confirmed in the consoles. Current version is `1.0.0+1`. Preserve signing identity and increase build numbers for uploads.
+Android application ID: `com.vaibhavsonkusare.puzzle_2048`. iOS bundle ID: `com.vaibhavsonkusare.puzzle2048` (iOS omits underscores). The identifiers are configured in source; global availability and ownership must be confirmed in the consoles. Current version is `1.0.0+1`. Preserve signing identity and increase build numbers for uploads.
 
 `.github/workflows/mobile.yml` installs Flutter 3.50.1, checks formatting/analyzer/tests, requests debug APK and unsigned release AAB artifacts, verifies an iOS simulator build on macOS, and runs Android emulator integration tests. `.github/workflows/release.yml` requires signing secrets and builds signed release candidates; tags create a draft GitHub release, not a production store upload. Configure a protected `release` environment.
 
 Required GitHub secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Never commit these or `key.properties`. Apple distribution additionally needs an owner developer team, certificates/profiles and App Store Connect setup. iOS simulator apps cannot be uploaded to the App Store.
 
-CI definitions are implemented. Observed GitHub jobs failed before any steps ran; no downloadable APK/AAB artifact has been verified. Inspect the Actions run and resolve the account/runner problem. Local Gradle daemons also terminated unexpectedly; see TEST_REPORT.md. Do not label a source tree as a built binary.
+CI definitions are implemented. Observed GitHub jobs failed before any steps ran; no downloadable APK/AAB artifact has been verified. GitHub check annotation confirms the account is locked due to a billing issue. Resolve that account setting before rerunning Actions. Local Gradle daemons also terminated unexpectedly; see TEST_REPORT.md. Do not label a source tree as a built binary.
 
 ## Owner-only launch setup
 
@@ -33,3 +33,5 @@ Store copy is in `STORE_LISTING.md`. Legal drafts are in PRIVACY_POLICY.md and T
 ## Smallest demo path
 
 Use the live playable browser URL in OPENGAME_PREVIEW.md now. For Android installation, resolve CI runner access or finish a local `flutter build apk --debug`, then download its artifact. A debug APK is a demo, not a signed store release.
+
+Detailed local signing commands are in [docs/NATIVE_BUILD_GUIDE.md](docs/NATIVE_BUILD_GUIDE.md).
