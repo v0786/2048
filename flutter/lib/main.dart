@@ -1,6 +1,7 @@
 // Modified 2026-11-30: Lumen Tiles mobile experience.
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -29,8 +30,12 @@ Future<void> main() async {
       ),
     ),
   );
-  unawaited(ads.initialize());
-  unawaited(purchases.initialize());
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS)) {
+    unawaited(ads.initialize());
+    unawaited(purchases.initialize());
+  }
 }
 
 class LumenApp extends StatelessWidget {

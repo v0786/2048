@@ -1,0 +1,26 @@
+{
+  "controls": true,
+  "allModes": true,
+  "undo": true,
+  "reloadSave": true,
+  "themes": true,
+  "mobileOverflow": false,
+  "consoleErrors": [],
+  "selfTests": {
+    "mergeOnce": {
+      "pass": true
+    },
+    "deterministic": {
+      "pass": true
+    },
+    "undo": {
+      "pass": true
+    },
+    "gameOver": {
+      "pass": true
+    },
+    "validState": {
+      "pass": true
+    }
+  }
+}
