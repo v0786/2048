@@ -387,7 +387,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
         const SizedBox(height: 24),
         Text(
           c.mode == 'daily'
-              ? 'DAILY · ${dailyKey(DateTime.now())} UTC'
+              ? 'DAILY · ${c.saveKey.substring(6)} UTC'
               : 'MAKE SPACE FOR SOMETHING BRIGHTER',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 11, letterSpacing: 1.5),
@@ -593,6 +593,7 @@ class Board extends StatelessWidget {
                 if (animating && !MediaQuery.disableAnimationsOf(context))
                   for (final path in game.motions)
                     TweenAnimationBuilder<double>(
+                      key: ValueKey('${game.moves}:${path.from}:${path.to}'),
                       duration: const Duration(milliseconds: 150),
                       tween: Tween(begin: 0, end: 1),
                       builder: (context, t, _) =>
