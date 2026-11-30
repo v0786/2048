@@ -33,8 +33,9 @@ class GameStore {
     final encoded = jsonEncode(value);
     _writes = _writes.then((_) async {
       try {
-        if (!await prefs.setString(key, encoded))
+        if (!await prefs.setString(key, encoded)) {
           error = 'Could not save. Keep the app open and try again.';
+        }
       } catch (_) {
         error = 'Storage unavailable. Progress may not be saved.';
       }

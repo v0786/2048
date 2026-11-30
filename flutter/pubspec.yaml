@@ -1,13 +1,19 @@
 name: puzzle_2048
 version: 1.0.0+1
 environment:
-  sdk: '>=3.3.0 <4.0.0'
+  sdk: '>=3.10.0 <4.0.0'
 dependencies:
   flutter:
     sdk: flutter
-  shared_preferences: ^2.3.0
+  shared_preferences: ^2.5.3
+  google_mobile_ads: ^9.2.0
+  in_app_purchase: ^3.3.1
+  material_ui: ^1.1.0
 dev_dependencies:
+  flutter_lints: ^6.0.0
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 flutter:
   uses-material-design: true

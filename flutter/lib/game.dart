@@ -9,9 +9,8 @@ class TileMotion {
 }
 
 class Game {
-  Game({this.size = 4, Random? random, int? seed})
-    : random = random,
-      rng = seed ?? DateTime.now().microsecondsSinceEpoch % 2147483647 {
+  Game({this.size = 4, this.random, int? seed})
+    : rng = seed ?? DateTime.now().microsecondsSinceEpoch % 2147483647 {
     if (size < 3 || size > 6) throw ArgumentError.value(size);
     restart();
   }
@@ -91,8 +90,12 @@ class Game {
         }
       }
     }
-    if (List.generate(board.length, (i) => next[i] == board[i]).every((v) => v))
+    if (List.generate(
+      board.length,
+      (i) => next[i] == board[i],
+    ).every((v) => v)) {
       return false;
+    }
     previous = List.of(board);
     previousScore = score;
     previousMoves = moves;
@@ -157,8 +160,9 @@ class Game {
 
   static Game fromJson(Map<String, dynamic> data) {
     final size = data['size'];
-    if (size is! int || size < 3 || size > 6)
+    if (size is! int || size < 3 || size > 6) {
       throw const FormatException('Invalid size');
+    }
     List<int> parseBoard(dynamic value) {
       if (value is! List ||
           value.length != size * size ||
@@ -167,8 +171,9 @@ class Game {
                 v is int &&
                 v >= 0 &&
                 (v == 0 || (v >= 2 && (v & (v - 1)) == 0)),
-          ))
+          )) {
         throw const FormatException('Invalid board');
+      }
       return value.cast<int>().toList();
     }
 
