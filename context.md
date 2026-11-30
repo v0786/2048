@@ -11,3 +11,7 @@ Native app checks: static analyzer clean, 45 tests pass with concurrency=1, one 
 Purchases use an injected verifier boundary. Production verifier/store products are not configured; checkout stays disabled. Do not acknowledge unverified transactions or accept non-empty mock receipt text as real validation. Ad IDs are official sample units and UMP gates requests.
 
 Continue with the precise remaining checklist in ROADMAP.md. Do not claim store readiness until executed evidence satisfies PUBLISHING.md and the owner approves submission.
+
+## Authentication update
+
+User requested Google/Facebook-only authentication and policies matched to it. Supabase Auth client integration, login gate, account-local progress, sign-out, legal screens and a caller-scoped deletion function were added. No dedicated game auth project exists in connected projects, and other projects were untouched. Live OAuth and deletion remain blocked on project/provider configuration. See AUTH_SETUP.md.

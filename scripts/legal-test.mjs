@@ -1,0 +1,7 @@
+import {pathToFileURL} from 'node:url';
+const {default:puppeteer}=await import(pathToFileURL((process.env.OPENGAME_ROOT||'/tmp/opengame')+'/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js').href);
+import {readFile} from 'node:fs/promises';import {createServer} from 'node:http';import path from 'node:path';import assert from 'node:assert/strict';
+const server=createServer(async(req,res)=>{try{const pathname=new URL(req.url,'http://local').pathname;const p=path.join(process.cwd(),'preview',pathname,'index.html');res.setHeader('Content-Type','text/html');res.end(await readFile(p));}catch{res.statusCode=404;res.end('Not found')}}).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
+const b=await puppeteer.launch({executablePath:process.env.MOTION_BROWSER_PATH||'/tmp/ember-browser/chrome-headless-shell-linux64/chrome-headless-shell',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const page=await b.newPage();await page.setViewport({width:390,height:844});
+for(const route of ['privacy','terms','deletion']){const response=await page.goto('http://127.0.0.1:'+server.address().port+'/'+route+'/');assert.equal(response.status(),200);assert(await page.$('h1'));assert((await page.$eval('main',e=>e.innerText)).includes('Google'));assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);}
+console.log('3 public legal pages passed: accessible without sign-in; no horizontal overflow at 390px.');await b.close();server.close();

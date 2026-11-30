@@ -13,3 +13,7 @@
 - Prepared publishing documentation, legal drafts, original assets and review screenshots.
 
 Not released to production stores. Native binaries, signing, store sandbox and real-device checks remain open.
+
+## Social-auth implementation — 2026-11-30
+
+Added Google/Facebook OAuth adapter and login gate, Terms acceptance, account-local storage, sign-out, caller-scoped deletion function, public policy pages and auth widget tests. Live provider setup and deletion deployment are not configured or verified.

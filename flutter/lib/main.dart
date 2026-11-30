@@ -9,6 +9,10 @@ import 'package:flutter/gestures.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'controller.dart';
+import 'auth/auth_service.dart';
+import 'auth/auth_screens.dart';
+import 'auth/session_app.dart';
+import 'legal.dart';
 import 'game.dart';
 import 'storage.dart';
 import 'monetization.dart';
@@ -22,15 +26,9 @@ Future<void> main() async {
     sandbox: const bool.fromEnvironment('IAP_SANDBOX'),
   );
   purchases.addListener(() => ads.setRemoved(purchases.removed));
-  runApp(
-    LumenApp(
-      controller: AppController(
-        GameStore(prefs),
-        ads: ads,
-        purchases: purchases,
-      ),
-    ),
-  );
+  final auth = await initializeGameAuth();
+  final base = AppController(GameStore(prefs), ads: ads, purchases: purchases);
+  runApp(SessionApp(base: base, auth: auth, preferences: prefs));
   if (!kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS)) {
@@ -40,7 +38,9 @@ Future<void> main() async {
 }
 
 class LumenApp extends StatelessWidget {
-  const LumenApp({super.key, required this.controller});
+  const LumenApp({super.key, required this.controller, this.auth, this.entry});
+  final GameAuth? auth;
+  final Widget? entry;
   final AppController controller;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -62,7 +62,8 @@ class LumenApp extends StatelessWidget {
           cardTheme: const CardThemeData(elevation: 0),
           fontFamily: 'sans',
         ),
-        home: Home(controller: controller),
+        home: entry ?? Home(controller: controller),
+        builder: (context, child) => AuthScope(auth: auth, child: child!),
       );
     },
   );
@@ -780,6 +781,17 @@ class Settings extends StatelessWidget {
         value: controller.haptics,
         onChanged: (v) => controller.setOption('haptics', v),
       ),
+      if (AuthScope.of(context) != null)
+        ListTile(
+          title: const Text('Your account'),
+          onTap: () => open(
+            context,
+            AccountScreen(
+              auth: AuthScope.of(context)!,
+              clearLocal: controller.store.clearAccount,
+            ),
+          ),
+        ),
       ListTile(
         title: const Text('Privacy & terms'),
         trailing: const Icon(Icons.chevron_right),
@@ -827,19 +839,32 @@ class Help extends StatelessWidget {
 class Legal extends StatelessWidget {
   const Legal({super.key});
   @override
-  Widget build(BuildContext context) => const Shell(
+  Widget build(BuildContext context) => Shell(
     title: 'PRIVACY & TERMS',
     children: [
-      Text(
-        'Your game stays on your device.',
-        style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+      ListTile(
+        title: const Text('Privacy Policy'),
+        onTap: () => openLegal(context, LegalDocument.privacy),
       ),
-      SizedBox(height: 16),
-      Text(
-        'Game progress, preferences and statistics are stored locally. Uninstalling or clearing app data may remove them. No account is required.\n\nOptional advertising and store purchases use Google and Apple services. Advertising may process device identifiers, diagnostics and interactions subject to your consent and platform settings. Purchases are handled by the platform store. We do not receive your payment card details.\n\nYou can play offline. Network features may be unavailable. Restore purchases through the same store account. Store refund rules apply. This game is provided as-is without a guarantee of uninterrupted availability.\n\nDeveloper contact and hosted policy URL must be configured before public release. This build is a development preview. See the repository privacy policy for release preparation.',
+      ListTile(
+        title: const Text('Terms & Conditions'),
+        onTap: () => openLegal(context, LegalDocument.terms),
+      ),
+      ListTile(
+        title: const Text('Data Deletion Instructions'),
+        onTap: () => openLegal(context, LegalDocument.deletion),
       ),
     ],
   );
+}
+
+class AuthScope extends InheritedWidget {
+  const AuthScope({super.key, required this.auth, required super.child});
+  final GameAuth? auth;
+  static GameAuth? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AuthScope>()?.auth;
+  @override
+  bool updateShouldNotify(AuthScope old) => old.auth != auth;
 }
 
 class AdaptiveBanner extends StatefulWidget {

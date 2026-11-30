@@ -35,3 +35,7 @@ Store copy is in `STORE_LISTING.md`. Legal drafts are in PRIVACY_POLICY.md and T
 Use the live playable browser URL in OPENGAME_PREVIEW.md now. For Android installation, resolve CI runner access or finish a local `flutter build apk --debug`, then download its artifact. A debug APK is a demo, not a signed store release.
 
 Detailed local signing commands are in [docs/NATIVE_BUILD_GUIDE.md](docs/NATIVE_BUILD_GUIDE.md).
+
+## Social authentication update
+
+The native app now has a Google/Facebook OAuth gate and account-specific local storage. No real provider project is configured yet. Follow AUTH_SETUP.md before shipping: provider credentials, actual OAuth/deep-link tests, the deletion function, public support details and Apple guideline 4.8 review are new launch blockers. The standalone browser companion remains a guest demo. The older no-account privacy drafts have been replaced.

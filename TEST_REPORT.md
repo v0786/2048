@@ -34,3 +34,9 @@ Flutter initially triggered an environment metadata probe and automatic review b
 ## Final delivery additions
 
 Formatting verification reported 13 files with no changes; static analysis reported no issues. Original icon and feature graphic, licence provenance, native signing instructions and privacy disclosure worksheet are committed. The original main branch and concurrent Ember preview work are preserved. `flutter-mobile` default-branch selection remains owner action because the connector lacks that setting and the browser is signed out. Native release compilation/signing and real store sandbox acceptance remain incomplete.
+
+## Social authentication and legal update
+
+The native app now has Google/Facebook OAuth adapters, a pre-login policy gate, local account separation, sign-out and account-deletion controls. New fake-backed tests cover policy access, disabled/unconfigured login, account data isolation, sign-out navigation and failed deletion preserving local data. No live OAuth provider project was configured, and the deletion Edge Function has not been deployed/executed. Public policy HTML and native policy content are generated from the same Markdown sources. Updated final test counts are recorded after the auth verification run.
+
+Auth verification completed: **50 tests passed** with `flutter test --concurrency=1`; the dedicated login screenshot-render test also passed. Three public policy pages passed headless checks for unauthenticated access and no horizontal overflow at 390px. Live OAuth and the server deletion function remain unverified.
