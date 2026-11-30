@@ -29,7 +29,7 @@ void main() {
         Future.value(
           ByteData.sublistView(
             File(
-              '/workspace/scratch/flutter-sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+              '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
             ).readAsBytesSync(),
           ),
         ),
